@@ -10,9 +10,14 @@ A small browser extension that lets you skip forward or backward in a YouTube vi
 
 A small panel over the player confirms each skip: how far the video actually moved in large type (`+10 s`), where you landed (`4:32 / 12:05`), and a thin progress bar. Quick repeated skips on the same video add up (`+30 s`). Near the end or start it shows the real, shorter jump, or `End` / `Start` when there's nowhere left to go. It's a translucent grey panel with a thin light border and system fonts, with no icons. It sits in the centre of the player by default, and its position and size can be changed in the settings. YouTube's own control bar (red timeline and time) appears at the same time, as if you had moved the mouse.
 
-**Version 1.3.1** (from `manifest.json`; also shown on the options page)
+**Version 1.3.2** (from `manifest.json`; also shown on the options page)
 
-## What's new in 1.3.1
+## What's new in 1.3.2
+
+- Security hardening: extension pages require Trusted Types, and CI now runs Semgrep, gitleaks and npm audit.
+- SECURITY.md includes a threat model.
+
+1.3.1 made the options page show its version number, removed the toast fade with "Reduce motion", and renamed the project to ext-yt-scroll-skip (the Firefox add-on ID is unchanged). Details:
 
 - The options page shows its version number.
 - The toast appears without a fade when "Reduce motion" is on.

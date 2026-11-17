@@ -6,6 +6,13 @@ Releases follow the project's git tags. Entries were reconstructed from the comm
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-11-17
+
+- Security hardening: extension pages now require Trusted Types (`require-trusted-types-for 'script'`
+  in the manifest CSP); the options page uses no HTML sinks
+- CI: Semgrep, gitleaks and npm audit workflow (`security.yml`, `.gitleaks.toml`)
+- SECURITY.md has a threat model; the permission budget is recorded in `.claude-standards`
+
 ## [1.3.1] - 2026-11-12
 
 - The options page shows its version (read from `manifest.json`)

@@ -1,2 +1,9 @@
 design=own
 design_decided=2026-11-08
+baseline=2026-11
+# SEC-EXT-2 permission budget
+permission=storage: saves the settings and the on/off state (chrome.storage.sync in background.js, options.js, content.js)
+permission=*://www.youtube.com/*: content scripts (content.js, defaults.js, page-bridge.js) read wheel events over the YouTube player and seek it
+permission=*://m.youtube.com/*: same content scripts on mobile YouTube
+permission=*://music.youtube.com/*: same content scripts on YouTube Music
+permission=*://www.youtube-nocookie.com/*: same content scripts on embedded players

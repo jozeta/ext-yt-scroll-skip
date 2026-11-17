@@ -580,6 +580,20 @@ test('options page shows the manifest version', async () => {
   assert.equal(await page.textContent('#version'), `Version ${manifest.version}`);
 });
 
+test('extension pages require Trusted Types and the options page still renders under it', async () => {
+  const manifest = JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'manifest.json'), 'utf8'));
+  assert.match(manifest.content_security_policy.extension_pages, /require-trusted-types-for 'script'/);
+  const errors = [];
+  const id = new URL(worker.url()).host;
+  await page.close();
+  page = await context.newPage();
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(`chrome-extension://${id}/options.html`);
+  await page.waitForFunction(() => document.getElementById('skipForward').value !== '');
+  assert.deepEqual(errors, []);
+});
+
 test('options page saves checkbox, number and select changes', async () => {
   await openOptions();
   await page.selectOption('#toastPosition', 'top');

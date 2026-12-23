@@ -69,7 +69,7 @@ A small panel over the player confirms each skip: how far the video actually mov
 
 ## Installation
 
-The extension isn't on the Chrome Web Store yet, so you install it manually as an "unpacked" extension.
+Version 1.3.3 was submitted to the Chrome Web Store on 2026-12-23 and is in review. Until it's approved, install it manually as an "unpacked" extension.
 
 ### Chrome, Edge, Brave and other Chromium browsers
 

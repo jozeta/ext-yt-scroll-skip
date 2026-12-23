@@ -1,5 +1,7 @@
 # ext-yt-scroll-skip
 
+In the browser and the Chrome Web Store it's called **Scroll Skip for YouTube**.
+
 A small browser extension that lets you skip forward or backward in a YouTube video by scrolling over the player. No clicking, no arrow keys, no reaching for the seek bar.
 
 - Scroll **up** over the video → skip **forward** 10 seconds
@@ -10,7 +12,12 @@ A small browser extension that lets you skip forward or backward in a YouTube vi
 
 A small panel over the player confirms each skip: how far the video actually moved in large type (`+10 s`), where you landed (`4:32 / 12:05`), and a thin progress bar. Quick repeated skips on the same video add up (`+30 s`). Near the end or start it shows the real, shorter jump, or `End` / `Start` when there's nowhere left to go. It's a translucent grey panel with a thin light border and system fonts, with no icons. It sits in the centre of the player by default, and its position and size can be changed in the settings. YouTube's own control bar (red timeline and time) appears at the same time, as if you had moved the mouse.
 
-**Version 1.3.2** (from `manifest.json`; also shown on the options page)
+**Version 1.3.3** (from `manifest.json`; also shown on the options page)
+
+## What's new in 1.3.3
+
+- The extension is now called **Scroll Skip for YouTube** in the browser (toolbar, options page, extensions list) and in the Chrome Web Store. The repo, the zip and the Firefox add-on ID keep their names.
+- Store screenshots (1280×800) in `docs/store/`, made by `npm run store-screenshots`.
 
 ## What's new in 1.3.2
 
@@ -132,7 +139,7 @@ The screenshots come from the same fixture (no real YouTube content), so they sh
 
 1. Bump `version` in `manifest.json` and run `npm run package`.
 2. Upload the zip in the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole).
-3. Add at least one 1280×800 screenshot and a 128×128 icon.
+3. Add the 1280×800 screenshots from `docs/store/` (`npm run store-screenshots` remakes them) and `icon.png` (128×128) as the store icon.
 4. Privacy: the extension collects no user data. Justify `storage` as "saves the user's settings".
 
 ## Project structure

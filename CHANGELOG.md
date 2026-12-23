@@ -6,6 +6,11 @@ Releases follow the project's git tags. Entries were reconstructed from the comm
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-23
+
+- Display name is now **Scroll Skip for YouTube** (extension name, toolbar tooltip, options page title), for the Chrome Web Store; the repo, zip name, toast element id and Firefox add-on ID are unchanged
+- Store screenshots: `npm run store-screenshots` makes four 1280×800 images in `docs/store/` from the test fixture and the options page
+
 ## [1.3.2] - 2026-11-17
 
 - Security hardening: extension pages now require Trusted Types (`require-trusted-types-for 'script'`

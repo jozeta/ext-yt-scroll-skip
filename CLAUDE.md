@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-ext-yt-scroll-skip: a small Chrome/Firefox (Manifest V3) extension. Scrolling up over a YouTube
+ext-yt-scroll-skip (display name **Scroll Skip for YouTube**, also the Chrome Web Store name; kept in sync by `test/name.test.mjs`): a small Chrome/Firefox (Manifest V3) extension. Scrolling up over a YouTube
 player skips forward (10 s by default) and scrolling down skips back, with a toast over the player
 (`+10 s` above `0:40 / 2:00`). It has settings, a toolbar on/off toggle and modifier controls. Its only
 permission is `storage`. No network, no build step for the extension itself.
@@ -24,6 +24,8 @@ permission is `storage`. No network, no build step for the extension itself.
   `/shorts/`, the home feed (hover previews) and a trackpad swipe.
 - Screenshots: `npm run screenshots` regenerates `docs/toast.png` and `docs/options.png` from
   the fixture. Rerun it when the toast or the options page changes.
+- Store screenshots: `npm run store-screenshots` → `docs/store/store-*.png` (1280×800, composed at 1×).
+  Store texts live in the gitignored `store-listing.md`.
 - Release: `npm run package` → `dist/ext-yt-scroll-skip-<version>.zip` (runtime files only). Bump
   `version` in `manifest.json` first.
 

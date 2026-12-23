@@ -15,3 +15,6 @@
 # --- Dev tooling ---
 node_modules/
 dist/
+
+# Store texts (kept local)
+store-listing.md

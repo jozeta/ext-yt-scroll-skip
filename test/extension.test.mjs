@@ -98,17 +98,18 @@ const FIRST_QUICK_SWIPE = recording.filter(([t]) => t >= 4000 && t < 5550);
 
 // Replays wheel events into the page at their recorded timing. transform maps [dx, dy], e.g. to
 // turn the sideways recording into an up/down swipe.
-async function replay(events, transform = (dx, dy) => [dx, dy], at = MAIN) {
-  const mapped = events.map(([t, dx, dy, mode]) => [t, ...transform(dx, dy), mode]);
+// keysAt maps an event's time to the modifier keys held then, e.g. { altKey: true }.
+async function replay(events, transform = (dx, dy) => [dx, dy], at = MAIN, keysAt = () => ({})) {
+  const mapped = events.map(([t, dx, dy, mode]) => [t, ...transform(dx, dy), mode, keysAt(t)]);
   await page.evaluate(
     async ([events, at]) => {
       const target = document.elementFromPoint(at.x, at.y);
       const start = performance.now() - events[0][0];
-      for (const [t, deltaX, deltaY, deltaMode] of events) {
+      for (const [t, deltaX, deltaY, deltaMode, keys] of events) {
         const wait = start + t - performance.now();
         if (wait > 1) await new Promise((r) => setTimeout(r, wait));
         target.dispatchEvent(
-          new WheelEvent('wheel', { deltaX, deltaY, deltaMode, clientX: at.x, clientY: at.y, bubbles: true, cancelable: true }),
+          new WheelEvent('wheel', { ...keys, deltaX, deltaY, deltaMode, clientX: at.x, clientY: at.y, bubbles: true, cancelable: true }),
         );
       }
     },
@@ -382,6 +383,14 @@ test('horizontal swipe while paused steps one frame (outside timeline mode)', as
   assert.match(await toastText(), /^Next frame · 0:30 \/ 2:00$/);
 });
 
+test('invert direction also flips frame steps', async () => {
+  await setSettings({ horizontalSwipe: 'skip', invert: true });
+  await setTime(30);
+  await gesture(MAIN, 0, 100);
+  assert.ok(Math.abs((await time()) - (30 - 1 / 30)) < 0.01);
+  assert.match(await toastText(), /^Previous frame/);
+});
+
 test('frame steps stay inside the video and stop short of the end', async () => {
   await setSettings({ horizontalSwipe: 'skip' });
   await setTime(119.6);
@@ -430,6 +439,38 @@ test('pressing a modifier mid-gesture starts a new gesture instead of being swal
   await sleep(GAP);
   assert.equal(await time(), 40);
   assert.deepEqual(await apiCalls(), [['setVolume', 55]]);
+});
+
+// The recorded quick swipe as an up swipe with `key` held for its first `heldMs`; macOS momentum
+// carries on after the key is released.
+async function swipeReleasing(key, heldMs) {
+  const start = FIRST_QUICK_SWIPE[0][0];
+  await replay(FIRST_QUICK_SWIPE, (dx, dy) => [dy, -dx], MAIN, (t) => (t - start < heldMs ? { [key]: true } : {}));
+}
+
+for (const key of ['altKey', 'shiftKey', 'ctrlKey', 'metaKey']) {
+  test(`releasing ${key} mid-swipe does not skip: the momentum belongs to the modified scroll`, async () => {
+    await setTime(30);
+    await swipeReleasing(key, 400);
+    assert.equal(await time(), 30);
+    await gesture(MAIN, -100);
+    assert.equal(await time(), 40, 'the next plain scroll skips again');
+  });
+}
+
+test('releasing Alt mid-swipe does not skip with the extra controls off either', async () => {
+  await setSettings({ modifierControls: false });
+  await setTime(30);
+  await swipeReleasing('altKey', 400);
+  assert.equal(await time(), 30);
+});
+
+test('an Alt swipe that starts with a sideways wobble still changes the volume, every time', async () => {
+  const swipe = [[0, 1, 0, 0], ...Array.from({ length: 10 }, (_, i) => [8 * (i + 1), 0, -5, 0])];
+  for (const expected of [55, 60]) {
+    await replay(swipe, undefined, MAIN, () => ({ altKey: true }));
+    assert.deepEqual((await apiCalls()).at(-1), ['setVolume', expected]);
+  }
 });
 
 test('raising the volume while muted unmutes through the API', async () => {
@@ -628,6 +669,7 @@ test('options page rejects out-of-range skip lengths and keeps the previous valu
     await page.waitForTimeout(100);
     assert.equal((await stored()).skipForward, 15, `"${bad}" keeps the previous value`);
     assert.equal(await page.inputValue('#skipForward'), '15');
+    assert.equal(await page.textContent('#status'), 'Not saved: enter 1–600.');
   }
 });
 

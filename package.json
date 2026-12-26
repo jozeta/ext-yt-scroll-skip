@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "package": "sh scripts/package.sh",
+    "icons": "node scripts/icons.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "lint": "eslint .",
     "store-screenshots": "node scripts/store-screenshots.mjs"

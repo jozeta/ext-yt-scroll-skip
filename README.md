@@ -12,7 +12,15 @@ A small browser extension that lets you skip forward or backward in a YouTube vi
 
 A small panel over the player confirms each skip: how far the video actually moved in large type (`+10 s`), where you landed (`4:32 / 12:05`), and a thin progress bar. Quick repeated skips on the same video add up (`+30 s`). Near the end or start it shows the real, shorter jump, or `End` / `Start` when there's nowhere left to go. It's a translucent grey panel with a thin light border and system fonts, with no icons. It sits in the centre of the player by default, and its position and size can be changed in the settings. YouTube's own control bar (red timeline and time) appears at the same time, as if you had moved the mouse.
 
-**Version 1.3.3** (from `manifest.json`; also shown on the options page)
+**Version 1.3.4** (from `manifest.json`; also shown on the options page)
+
+## What's new in 1.3.4
+
+- New icon: a white and grey double chevron on red, drawn to stay readable in the toolbar.
+- Letting go of Alt/Option, Shift, Ctrl or Cmd while a trackpad swipe is still gliding no longer skips the video.
+- "Invert direction" now also applies to stepping frames.
+- The options page says when a change wasn't saved, and why, instead of always saying "Saved".
+- The `OFF` badge comes back when the extension is disabled and enabled again in the browser.
 
 ## What's new in 1.3.3
 
@@ -69,9 +77,13 @@ A small panel over the player confirms each skip: how far the video actually mov
 
 ## Installation
 
-Version 1.3.3 was submitted to the Chrome Web Store on 2026-12-23 and is in review. Until it's approved, install it manually as an "unpacked" extension.
-
 ### Chrome, Edge, Brave and other Chromium browsers
+
+Install [Scroll Skip for YouTube](https://chromewebstore.google.com/detail/scroll-skip-for-youtube/afihofjcgpcchccagafekmhbieldffah) from the Chrome Web Store.
+
+### From source (Chromium browsers)
+
+Loads it as an "unpacked" extension:
 
 1. Download or clone this repository.
 2. Go to `chrome://extensions` and turn on **Developer mode** (top right).
@@ -114,7 +126,7 @@ The content script (`content.js`, with the shared defaults from `defaults.js`) r
 2. Finds the player under the cursor (`#movie_player`, `#shorts-player` or `.html5-video-player`) and the `<video>` inside it. It skips player popups and feed hover previews.
 3. Backs off if that player is showing an ad.
 4. Decides what the event means: skip, volume, speed, frame step, or nothing (the event is then left for the page).
-5. Calls `preventDefault()`. It only acts on the first event of a gesture; a gesture ends after 200 ms without wheel events, or when the action changes (e.g. Alt pressed mid-scroll). A gesture acts once it has moved 15 px in total.
+5. Calls `preventDefault()`. A gesture acts once, when it has moved 15 px in total; only timeline scrubbing keeps following the fingers until they lift. A gesture ends after 200 ms without wheel events, when a steady trackpad stream pauses for 50 ms (new fingers), or when the action changes (e.g. Alt pressed mid-scroll). After a modifier is released, the rest of that scroll is ignored.
 
 Seeks and frame steps are clamped to `video.seekable`. The toast is placed inside the player, or inside `document.fullscreenElement` when needed, because only the fullscreen element's subtree is drawn in fullscreen.
 
@@ -128,6 +140,7 @@ Volume and speed changes go through `page-bridge.js`. It runs in the page's own 
 npm install      # dev tooling only (Playwright)
 npm test         # end-to-end tests in headless Chromium
 npm run package      # dist/ext-yt-scroll-skip-<version>.zip for store upload
+npm run icons        # redraws icons/icon-<size>.png from icons/icon.svg
 npm run screenshots  # regenerates docs/toast.png and docs/options.png
 ```
 
@@ -139,7 +152,7 @@ The screenshots come from the same fixture (no real YouTube content), so they sh
 
 1. Bump `version` in `manifest.json` and run `npm run package`.
 2. Upload the zip in the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole).
-3. Add the 1280×800 screenshots from `docs/store/` (`npm run store-screenshots` remakes them) and `icon.png` (128×128) as the store icon.
+3. Add the 1280×800 screenshots from `docs/store/` (`npm run store-screenshots` remakes them) and `icons/icon-128.png` as the store icon.
 4. Privacy: the extension collects no user data. Justify `storage` as "saves the user's settings".
 
 ## Project structure
@@ -152,7 +165,7 @@ The screenshots come from the same fixture (no real YouTube content), so they sh
 ├── page-bridge.js     # Page-world bridge to YouTube's player API (volume/speed)
 ├── background.js      # Toolbar on/off toggle and badge
 ├── options.html/.js   # Settings page
-├── icon.png
+├── icons/             # icon.svg (source) and the PNG sizes made from it
 ├── test/              # Playwright end-to-end tests + fake YouTube fixture
 ├── scripts/
 │   ├── package.sh     # Builds the store zip

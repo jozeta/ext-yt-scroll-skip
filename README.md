@@ -16,7 +16,7 @@ A small panel over the player confirms each skip: how far the video actually mov
 
 ## What's new in 1.3.4
 
-- New icon: a white and amber double chevron, drawn to stay readable in the toolbar.
+- New icon: a white and grey double chevron on red, drawn to stay readable in the toolbar.
 - Letting go of Alt/Option, Shift, Ctrl or Cmd while a trackpad swipe is still gliding no longer skips the video.
 - "Invert direction" now also applies to stepping frames.
 - The options page says when a change wasn't saved, and why, instead of always saying "Saved".

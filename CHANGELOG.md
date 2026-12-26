@@ -8,7 +8,7 @@ Releases follow the project's git tags. Entries were reconstructed from the comm
 
 ## [1.3.4] - 2026-12-26
 
-- New icon, a double chevron, in 16, 32, 48 and 128 px (`npm run icons` draws them from `icons/icon.svg`)
+- New icon, a white and grey double chevron on red, in 16, 32, 48 and 128 px (`npm run icons` draws them from `icons/icon.svg`)
 - Letting go of Alt/Option, Shift, Ctrl or Cmd while a trackpad swipe is still gliding no longer skips the video.
 - "Invert direction" now also applies to stepping frames.
 - The options page says when a change wasn't saved, and why, instead of always saying "Saved".

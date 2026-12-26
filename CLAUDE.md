@@ -26,6 +26,7 @@ permission is `storage`. No network, no build step for the extension itself.
   the fixture. Rerun it when the toast or the options page changes.
 - Store screenshots: `npm run store-screenshots` → `docs/store/store-*.png` (1280×800, composed at 1×).
   Store texts live in the gitignored `store-listing.md`.
+- Icon: edit `icons/icon.svg`, then `npm run icons` redraws the PNG sizes.
 - Release: `npm run package` → `dist/ext-yt-scroll-skip-<version>.zip` (runtime files only). Bump
   `version` in `manifest.json` first.
 

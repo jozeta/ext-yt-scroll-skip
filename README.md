@@ -16,6 +16,7 @@ A small panel over the player confirms each skip: how far the video actually mov
 
 ## What's new in 1.3.4
 
+- New icon: a white and amber double chevron, drawn to stay readable in the toolbar.
 - Letting go of Alt/Option, Shift, Ctrl or Cmd while a trackpad swipe is still gliding no longer skips the video.
 - "Invert direction" now also applies to stepping frames.
 - The options page says when a change wasn't saved, and why, instead of always saying "Saved".
@@ -139,6 +140,7 @@ Volume and speed changes go through `page-bridge.js`. It runs in the page's own 
 npm install      # dev tooling only (Playwright)
 npm test         # end-to-end tests in headless Chromium
 npm run package      # dist/ext-yt-scroll-skip-<version>.zip for store upload
+npm run icons        # redraws icons/icon-<size>.png from icons/icon.svg
 npm run screenshots  # regenerates docs/toast.png and docs/options.png
 ```
 
@@ -150,7 +152,7 @@ The screenshots come from the same fixture (no real YouTube content), so they sh
 
 1. Bump `version` in `manifest.json` and run `npm run package`.
 2. Upload the zip in the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole).
-3. Add the 1280×800 screenshots from `docs/store/` (`npm run store-screenshots` remakes them) and `icon.png` (128×128) as the store icon.
+3. Add the 1280×800 screenshots from `docs/store/` (`npm run store-screenshots` remakes them) and `icons/icon-128.png` as the store icon.
 4. Privacy: the extension collects no user data. Justify `storage` as "saves the user's settings".
 
 ## Project structure
@@ -163,7 +165,7 @@ The screenshots come from the same fixture (no real YouTube content), so they sh
 ├── page-bridge.js     # Page-world bridge to YouTube's player API (volume/speed)
 ├── background.js      # Toolbar on/off toggle and badge
 ├── options.html/.js   # Settings page
-├── icon.png
+├── icons/             # icon.svg (source) and the PNG sizes made from it
 ├── test/              # Playwright end-to-end tests + fake YouTube fixture
 ├── scripts/
 │   ├── package.sh     # Builds the store zip

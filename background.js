@@ -36,8 +36,7 @@ async function migrateSettings() {
   await chrome.storage.sync.remove('skipSeconds');
 }
 
-chrome.runtime.onInstalled.addListener(() => {
-  migrateSettings();
-  refreshBadge();
-});
-chrome.runtime.onStartup.addListener(refreshBadge);
+chrome.runtime.onInstalled.addListener(migrateSettings);
+chrome.runtime.onStartup.addListener(refreshBadge); // also makes the browser start this script
+// Every start of this script: re-enabling the extension clears the badge but fires neither event.
+refreshBadge();

@@ -62,6 +62,8 @@
 
   let lastWheel = 0;
   let lastInterval = Infinity; // time between the last two wheel events we handled
+  // Whether a modifier (Ctrl/Cmd, Alt, Shift) was held during the current stream of wheel events.
+  let modifiedStream = false;
   // The current gesture: what kind it is ('move', 'volume', 'speed'), how far it has moved, what it
   // decided to do once it moved far enough (skip, frame, scrub), and whether it's finished.
   let gesture = { kind: null, done: true };
@@ -400,7 +402,6 @@
 
   function handleWheel(e) {
     if (!settings.enabled) return;
-    if (e.ctrlKey || e.metaKey) return; // don't hijack pinch-to-zoom / browser zoom
     if (location.pathname.startsWith('/shorts/')) return; // don't hijack Shorts scroll navigation
 
     const found = findTarget(e.target, e.clientX, e.clientY);
@@ -408,17 +409,42 @@
     const { player, video } = found;
     if (isAdShowing(player)) return;
 
-    const intent = classify(e);
-    if (!intent) return;
-
-    // A new gesture starts after a quiet gap, when a steady (trackpad) stream pauses briefly (new
-    // fingers), or when the kind changes (e.g. Alt pressed mid-scroll).
+    // A new stream starts after a quiet gap, or when a steady (trackpad) stream pauses briefly (new
+    // fingers).
     const now = Date.now();
     const gap = now - lastWheel;
-    const fresh =
-      gap > GESTURE_GAP_MS ||
-      (lastInterval <= STREAM_INTERVAL_MS && gap > STREAM_GAP_MS) ||
-      intent.kind !== gesture.kind;
+    const newStream =
+      gap > GESTURE_GAP_MS || (lastInterval <= STREAM_INTERVAL_MS && gap > STREAM_GAP_MS);
+    const countEvent = () => {
+      lastInterval = gap;
+      lastWheel = now;
+    };
+
+    // Once the modifier is released, the rest of its stream (macOS momentum runs on for a second)
+    // still belongs to the zoom, volume or speed change: consume it, or it would skip.
+    const modified = e.ctrlKey || e.metaKey || e.altKey || e.shiftKey;
+    if (newStream) {
+      modifiedStream = false;
+      gesture = { kind: null, done: true }; // whatever comes next starts a new gesture
+    }
+    if (modified) {
+      modifiedStream = true;
+    } else if (modifiedStream) {
+      e.preventDefault();
+      e.stopPropagation();
+      countEvent();
+      return;
+    }
+
+    // Don't hijack pinch-to-zoom / browser zoom.
+    const intent = e.ctrlKey || e.metaKey ? null : classify(e);
+    if (!intent) {
+      if (modified) countEvent();
+      return;
+    }
+
+    // A new stream is a new gesture, and so is a change of kind (e.g. Alt pressed mid-scroll).
+    const fresh = intent.kind !== gesture.kind;
     const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
     // A sideways start we don't handle stays the browser's (back/forward swipe while playing).
     if (fresh && intent.kind === 'move' && sideways && !sidewaysAction(video)) return;
@@ -428,8 +454,7 @@
     e.preventDefault();
     e.stopPropagation();
     wakeControls(player, e.clientX, e.clientY);
-    lastInterval = gap;
-    lastWheel = now;
+    countEvent();
     if (fresh) {
       gesture = { kind: intent.kind, distance: 0, sumX: 0, sumY: 0, action: null, done: false };
       gesture.wobbled = false; // touching fingers wobble vertically; momentum doesn't
@@ -488,7 +513,7 @@
     }
     gesture.done = true;
     if (gesture.action === 'skip') skip(player, video, skipDirection(gesture.sumX, gesture.sumY), now);
-    else if (gesture.action === 'frame') stepFrame(player, video, gesture.sumX > 0 ? 1 : -1);
+    else if (gesture.action === 'frame') stepFrame(player, video, skipDirection(gesture.sumX, gesture.sumY));
   }
 
   // Use capture phase so we intercept before YouTube's own handlers

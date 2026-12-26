@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-ext-yt-scroll-skip (display name **Scroll Skip for YouTube**, also the Chrome Web Store name; 1.3.3 submitted to the store 2026-12-23, in review; kept in sync by `test/name.test.mjs`): a small Chrome/Firefox (Manifest V3) extension. Scrolling up over a YouTube
+ext-yt-scroll-skip (display name **Scroll Skip for YouTube**, also the Chrome Web Store name; published at https://chromewebstore.google.com/detail/scroll-skip-for-youtube/afihofjcgpcchccagafekmhbieldffah; kept in sync by `test/name.test.mjs`): a small Chrome/Firefox (Manifest V3) extension. Scrolling up over a YouTube
 player skips forward (10 s by default) and scrolling down skips back, with a toast over the player
 (`+10 s` above `0:40 / 2:00`). It has settings, a toolbar on/off toggle and modifier controls. Its only
 permission is `storage`. No network, no build step for the extension itself.
@@ -86,7 +86,8 @@ permission is `storage`. No network, no build step for the extension itself.
   apart) pauses for `STREAM_GAP_MS` (new fingers land while macOS momentum is still running;
   measured: quick swipes are 75–90 ms apart), or when the kind changes (a modifier pressed
   mid-scroll). Events inside a gesture are still `preventDefault()`ed, so the page never scrolls
-  under the player.
+  under the player. Once a modifier is released, the rest of that stream (momentum) is consumed
+  without acting (`modifiedStream`), after Ctrl/Cmd zoom too.
 - A 'move' gesture decides what it is once it has moved `MIN_GESTURE_PX`, from its summed dx/dy,
   never from one event (trackpad swipes wobble between axes): vertical = skip; sideways =
   `sidewaysAction()`, from `horizontalSwipe` (owner's choice, default 'timeline'): 'timeline'

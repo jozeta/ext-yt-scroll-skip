@@ -6,6 +6,16 @@ Releases follow the project's git tags. Entries were reconstructed from the comm
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-26
+
+- Letting go of Alt/Option, Shift, Ctrl or Cmd while a trackpad swipe is still gliding no longer skips the video.
+- "Invert direction" now also applies to stepping frames.
+- The options page says when a change wasn't saved, and why, instead of always saying "Saved".
+- The `OFF` badge comes back when the extension is disabled and enabled again in the browser.
+- Dev dependencies: `cross-spawn` updated (critical `npm audit` finding; not part of the extension)
+- CI: the test workflow's actions are pinned to commit SHAs, and Dependabot checks actions and npm monthly
+- `.gitignore`: the full baseline; README: Chrome Web Store link
+
 ## [1.3.3] - 2026-12-23
 
 - Display name is now **Scroll Skip for YouTube** (extension name, toolbar tooltip, options page title), for the Chrome Web Store; the repo, zip name, toast element id and Firefox add-on ID are unchanged
